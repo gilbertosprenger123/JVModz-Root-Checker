@@ -1,9 +1,11 @@
+
 name: Compilar APK JVModz
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -15,7 +17,14 @@ jobs:
 
       - name: Extrair projeto
         run: |
-          unzip -o *.zip -d projeto
+          mkdir -p projeto
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Arquivo ZIP não encontrado!"
+            exit 1
+          fi
+          unzip -o "$ZIP_FILE" -d projeto
+          ls -la projeto
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -30,10 +39,14 @@ jobs:
 
       - name: Instalar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Compilar APK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           cd projeto
           gradle assembleDebug
 
